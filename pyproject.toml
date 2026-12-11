@@ -27,7 +27,7 @@ dependencies = [
     "tokamax==0.0.12",
     "tqdm",
     "zstandard",
-    "rgi-toolkit @ git+https://github.com/cddlab/rgi_toolkit.git",
+    "rgi-toolkit @ git+https://github.com/cddlab/rgi_toolkit.git@v1.0.0",
 ]
 
 [project.optional-dependencies]
