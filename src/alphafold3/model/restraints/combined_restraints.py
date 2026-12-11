@@ -24,12 +24,21 @@ pure_callback, no scipy — so the whole step stays JIT-compiled inside hk.scan/
 
 from __future__ import annotations
 
+from alphafold3.common import folding_input
 from alphafold3.model.restraints.adapter import build_af3_adapter
 # The scan-time reshape wrapper + duck-typed (is_active/minimize_gpu/finalize)
 # interface is the framework-free rgi_toolkit ScanMinimizer; alias it to the historical
 # AF3Restraints name so model.py / diffusion_head.py + restraints/__init__.py are
 # unchanged.
 from rgi_toolkit.optim.scan_runner import ScanMinimizer as AF3Restraints
+
+
+def has_ligand_conformer_optin(fold_input) -> bool:
+  """True if a ligand opts into conformer restraints, which alone enables them."""
+  return any(
+      isinstance(chain, folding_input.Ligand) and chain.conformer_restraints
+      for chain in fold_input.chains
+  )
 
 
 def build_restraints(fold_input, example) -> 'AF3Restraints | None':
@@ -41,9 +50,12 @@ def build_restraints(fold_input, example) -> 'AF3Restraints | None':
       coordinates, elements and atom names used to resolve restraints.
 
   Returns:
-    An ``AF3Restraints`` instance, or ``None`` when no restraints_config is set.
+    An ``AF3Restraints`` instance, or ``None`` when there is neither a
+    restraints_config nor a ligand conformer opt-in.
   """
-  if fold_input.restraints_config is None:
+  if fold_input.restraints_config is None and not has_ligand_conformer_optin(
+      fold_input
+  ):
     return None
   from rgi_toolkit.combined import CombinedRestraints
 

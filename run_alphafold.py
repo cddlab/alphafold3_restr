@@ -58,6 +58,7 @@ from alphafold3.model import params
 from alphafold3.model import post_processing
 from alphafold3.model.components import utils
 from alphafold3.model.restraints.combined_restraints import build_restraints
+from alphafold3.model.restraints.combined_restraints import has_ligand_conformer_optin
 from etils import epath
 import haiku as hk
 import jax
@@ -646,7 +647,9 @@ def predict_structure(
   # Build restraints once from the first featurised example.
   # Restraints are the same across seeds (same molecule structure).
   restraints = None
-  if fold_input.restraints_config is not None:
+  if fold_input.restraints_config is not None or has_ligand_conformer_optin(
+      fold_input
+  ):
     print('Building restraints...')
     restraints = build_restraints(fold_input, featurised_examples[0])
     if restraints is not None and restraints.is_active():
